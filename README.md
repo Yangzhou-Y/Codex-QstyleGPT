@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > **我并非「雾羽」和「星羽」这两张 Q 版图片的原作者。**
 >
-> 这两张图片均来自哔哩哔哩（Bilibili），具体首发出处和原作者已不可考。我参考这两张图片制作了本插件的桌宠素材。
+> 这两张图片均来自哔哩哔哩（Bilibili）。我参考这两张图片制作了本插件的桌宠素材。
 >
 > 两张图共同的角色原型「GPT 白龙娘」由 **[ZipZipPipe](https://space.bilibili.com/4168597)** 创作。感谢作者分享[《龙娘三视图》](https://www.bilibili.com/opus/1238613841710940181)和 [Pixiv《AI娘化》](https://www.pixiv.net/artworks/148186519)。
 
