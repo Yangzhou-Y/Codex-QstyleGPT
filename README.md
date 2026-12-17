@@ -2,7 +2,13 @@
 
 雾羽是一款 Windows 桌宠，能跟着 Codex 窗口移动，也可以独立待在桌面上。看一眼她身边的小云，就知道本周和五小时额度各剩多少、还有多久重置。
 
-**[下载 Windows x64 压缩包](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/latest)** · [查看 1.18.1 版本说明](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/tag/v1.18.1)
+**[下载 Windows x64 安装包](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/download/v1.18.1/MistQuota-1.18.1-win-x64.zip)** · [下载 30 秒宣传片](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/download/v1.18.1/Codex-QstyleGPT-Promo.mp4) · [查看 1.18.1 版本说明](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/tag/v1.18.1)
+
+[![雾羽与额度小云，点击下载 30 秒宣传片](docs/cover.png)](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/download/v1.18.1/Codex-QstyleGPT-Promo.mp4)
+
+宣传片使用模拟额度和示意窗口，部分轮播已加速。
+
+## 快速开始
 
 下载发行版中的 `MistQuota-1.18.1-win-x64.zip`，完整解压后双击 `启动雾羽.cmd`。要在 Codex 对话中使用「用雾羽查余额」，请双击 `安装插件.cmd`。从 Git 克隆仓库或下载源码的用户需先按[构建说明](#命令与构建)生成可执行文件。
 
