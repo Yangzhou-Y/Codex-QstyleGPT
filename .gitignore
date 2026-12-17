@@ -1,0 +1,25 @@
+# Windows and editor files
+Thumbs.db
+Desktop.ini
+.vs/
+*.user
+*.suo
+
+# Local builds, runtime data and distribution packages
+*.exe
+*.pdb
+*.zip
+*.log
+.env
+.env.*
+/monitor/
+/tests/mist.ico
+
+# Keep only the previews used in the README
+/tests/*.png
+/tests/*.gif
+!/tests/menu.png
+!/tests/cloud.gif
+!/tests/cloud-preview.gif
+!/tests/switch.gif
+!/tests/reset-cloud.gif

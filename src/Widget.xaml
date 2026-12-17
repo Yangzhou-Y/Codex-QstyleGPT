@@ -1,0 +1,142 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="雾羽 · Codex 额度" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+ WindowStartupLocation="Manual" Topmost="False" ShowInTaskbar="False" ShowActivated="False"
+ ResizeMode="NoResize" Width="312" Height="370" FontFamily="Segoe UI, Microsoft YaHei UI"
+ Foreground="#3F3453" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <PathGeometry x:Key="Cloud" Figures="M14.3,13.4
+   C16,12.8 15.8,10 17.3,7.6 C21.1,.7 29.4,-.3 35.1,4.4
+   C37.1,6 38.6,5.4 41.1,5.6 C48.6,5.9 53.5,12 53.2,19.8
+   C53.1,22.7 54,23.2 55.6,25.1 C61.7,32.5 58.9,43.7 49.6,46.4
+   C46,47.4 46.7,50.7 43.2,54.3 C38.7,59 32.1,59.6 27,56.2
+   C24.8,54.7 24.3,53.2 21.3,53.9 C12.9,56.1 5.7,49.1 6.3,41.1
+   C6.6,38 7.6,37.2 5.3,34.7 C-2.9,25.7 2.8,13.7 14.3,13.4 Z"/>
+  <RadialGradientBrush x:Key="Pupil" Center=".48,.42" GradientOrigin=".24,.19" RadiusX=".68" RadiusY=".7">
+   <GradientStop Color="#393440" Offset="0"/><GradientStop Color="#151319" Offset=".4"/>
+   <GradientStop Color="#08080C" Offset="1"/>
+  </RadialGradientBrush>
+  <DataTemplate x:Key="Gauge">
+   <Grid IsHitTestVisible="False">
+    <Canvas x:Name="Water" Clip="{StaticResource Cloud}">
+     <Path x:Name="FarWave"/>
+     <Path x:Name="NearWave"/>
+    </Canvas>
+    <Grid TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Grayscale"
+          TextBlock.TextAlignment="Center">
+     <!-- Offset the extra space above the digits in Segoe UI. -->
+     <Viewbox x:Name="Amount" Width="37.5" Height="18.5" Margin="0,0,0,2" StretchDirection="DownOnly"
+              HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin=".5,.5">
+      <TextBlock x:Name="Value" Text="···" FontSize="16.5" FontWeight="Bold"/>
+     </Viewbox>
+     <StackPanel x:Name="Details" VerticalAlignment="Top" Margin="0,24.75,0,0" Opacity="0"
+                 TextElement.FontWeight="SemiBold">
+      <Grid TextElement.FontSize="9.5">
+       <TextBlock x:Name="Period"/>
+       <TextBlock x:Name="ResetLabel" Text="reset in" Opacity="0"/>
+      </Grid>
+      <Viewbox Width="41" Height="11" Margin="0,-1.75,0,0" StretchDirection="DownOnly">
+       <TextBlock x:Name="ResetTime" FontSize="8.5" Typography.NumeralAlignment="Tabular"/>
+      </Viewbox>
+     </StackPanel>
+    </Grid>
+   </Grid>
+  </DataTemplate>
+ </Window.Resources>
+ <Grid x:Name="Root">
+
+  <Grid x:Name="Layout" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12">
+   <Viewbox x:Name="ResetCloud" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Top"
+            IsHitTestVisible="False" UseLayoutRounding="False" AutomationProperties.Name="官方全局重置倒计时">
+    <Grid Width="184" Height="86">
+     <Path StrokeThickness="1.25" StrokeLineJoin="Round"
+           Data="M24,74 C10,74 2,65 2,53 C2,41 10,32 22,31
+                 C25,18 39,10 54,15 C63,16 65,19 70,13
+                 C81,-1 107,-2 119,14 Q121,18 126,16
+                 C143,10 159,18 162,33 C175,34 182,43 182,54
+                 C182,68 171,76 157,75 Q153,74 150,76
+                 C141,83 127,83 116,79 Q111,77 107,79
+                 C98,85 81,86 70,79 Q65,76 59,79 C46,84 35,80 30,76 Q28,74 24,74 Z">
+      <Path.Fill>
+       <RadialGradientBrush Center=".48,.44" GradientOrigin=".35,.25" RadiusX=".57" RadiusY=".62">
+        <GradientStop Color="#FFFFFF" Offset="0"/>
+        <GradientStop Color="#F6F4FF" Offset=".52"/>
+        <GradientStop Color="#E8E6FE" Offset=".79"/>
+        <GradientStop Color="#CDCDEF" Offset="1"/>
+       </RadialGradientBrush>
+      </Path.Fill>
+      <Path.Stroke>
+       <LinearGradientBrush StartPoint=".3,0" EndPoint=".5,1">
+        <GradientStop Color="#C6C6EF" Offset="0"/><GradientStop Color="#A79AD6" Offset="1"/>
+       </LinearGradientBrush>
+      </Path.Stroke>
+      <Path.Effect><DropShadowEffect BlurRadius="5" ShadowDepth="2" Direction="270" Color="#554278" Opacity=".24"/></Path.Effect>
+     </Path>
+     <Path Stroke="#EAFFFFFF" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeThickness="3.8"
+           Data="M27,31 Q32,18 48,19 M75,15 Q85,4 102,8">
+      <Path.Effect><BlurEffect Radius="2.5"/></Path.Effect>
+     </Path>
+     <Path Fill="#AD91DA" Data="M51,22 Q52,28 57,29 Q52,30 51,36 Q50,30 45,29 Q50,28 51,22 Z
+                                M133,22 Q134,28 139,29 Q134,30 133,36 Q132,30 127,29 Q132,28 133,22 Z"/>
+     <TextBlock Text="全局重置" FontFamily="Microsoft YaHei UI" FontSize="13" FontWeight="DemiBold" Foreground="#71568F"
+                HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,20,0,0"/>
+     <Viewbox Margin="16,37,16,16" Stretch="Uniform" StretchDirection="DownOnly">
+      <TextBlock x:Name="ResetClock" Foreground="#3F2B63" FontFamily="Segoe UI, Microsoft YaHei UI" FontWeight="SemiBold"
+                 FontSize="25" Typography.NumeralAlignment="Tabular" TextOptions.TextFormattingMode="Ideal"/>
+     </Viewbox>
+    </Grid>
+   </Viewbox>
+   <Grid x:Name="Pet" HorizontalAlignment="Right" VerticalAlignment="Center" Cursor="Hand" Margin="0,3,0,2">
+    <Grid x:Name="Classic">
+     <Viewbox x:Name="Wings" IsHitTestVisible="False">
+      <Canvas x:Name="WingCanvas" Width="150" Height="150"/>
+     </Viewbox>
+     <Image x:Name="Art" RenderOptions.BitmapScalingMode="HighQuality">
+      <Image.Effect><DropShadowEffect BlurRadius="6" ShadowDepth="2" Direction="270" Color="#533F6B" Opacity=".25"/></Image.Effect>
+     </Image>
+    </Grid>
+    <Grid x:Name="Stardust" Visibility="Collapsed">
+     <Image x:Name="StarArt" RenderOptions.BitmapScalingMode="HighQuality">
+      <Image.Effect><DropShadowEffect BlurRadius="6" ShadowDepth="2" Direction="270" Color="#533F6B" Opacity=".25"/></Image.Effect>
+     </Image>
+     <Viewbox IsHitTestVisible="False">
+      <Canvas x:Name="StarWings" Width="150" Height="150"/>
+     </Viewbox>
+    </Grid>
+    <Viewbox x:Name="ChangeEffects" Visibility="Collapsed" IsHitTestVisible="False"/>
+   </Grid>
+   <Grid x:Name="QuotaCloud" HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="Hand"
+         AutomationProperties.Name="Codex 订阅剩余额度" UseLayoutRounding="False">
+    <Viewbox>
+     <Grid Width="60" Height="60">
+      <Path Data="{StaticResource Cloud}">
+       <Path.Fill>
+        <RadialGradientBrush Center=".47,.45" GradientOrigin=".31,.22" RadiusX=".55" RadiusY=".55">
+         <GradientStop Color="#FCFBFF" Offset="0"/><GradientStop Color="#F1F2FF" Offset=".46"/>
+         <GradientStop Color="#E4E8FC" Offset=".79"/><GradientStop Color="#C7CFEE" Offset="1"/>
+        </RadialGradientBrush>
+       </Path.Fill>
+       <Path.Effect><DropShadowEffect BlurRadius="5" ShadowDepth="1.8" Direction="270" Color="#554278" Opacity=".25"/></Path.Effect>
+      </Path>
+      <Grid x:Name="Meters" IsHitTestVisible="False"/>
+      <Path Data="{StaticResource Cloud}" StrokeThickness="1.1" StrokeLineJoin="Round" IsHitTestVisible="False">
+       <Path.Stroke>
+        <LinearGradientBrush StartPoint=".25,0" EndPoint=".6,1">
+         <GradientStop Color="#C5C9E9" Offset="0"/><GradientStop Color="#A99EDB" Offset="1"/>
+        </LinearGradientBrush>
+       </Path.Stroke>
+      </Path>
+      <Path Data="M18.7,11.3 Q20.8,6.4 25.6,6.1" Stroke="#DAFFFFFF" StrokeThickness="3.3"
+            StrokeStartLineCap="Round" StrokeEndLineCap="Round" IsHitTestVisible="False">
+       <Path.Effect><BlurEffect Radius="2.5"/></Path.Effect>
+      </Path>
+      <Grid x:Name="Eyes" Width="18" Height="9" Margin="0,0,0,3" Opacity="0" IsHitTestVisible="False" RenderTransformOrigin=".5,.5">
+       <Ellipse Width="5.9" Height="9" HorizontalAlignment="Left" Fill="{StaticResource Pupil}"/>
+       <Ellipse Width="5.9" Height="9" HorizontalAlignment="Right" Fill="{StaticResource Pupil}"/>
+      </Grid>
+     </Grid>
+    </Viewbox>
+   </Grid>
+  </Grid>
+ </Grid>
+</Window>

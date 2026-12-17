@@ -1,0 +1,12 @@
+{
+  "name": "qstyle-local",
+  "interface": { "displayName": "Qstyle · 本地插件" },
+  "plugins": [
+    {
+      "name": "mist-quota",
+      "source": { "source": "local", "path": "./plugins/mist-quota" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

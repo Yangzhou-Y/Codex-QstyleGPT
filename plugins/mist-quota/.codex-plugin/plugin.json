@@ -1,0 +1,24 @@
+{
+  "name": "mist-quota",
+  "version": "1.18.1",
+  "description": "雾羽，Windows 上的 Codex 订阅额度桌宠。同一朵云用紫色显示周额度，有五小时额度时再用薄荷绿显示。",
+  "author": {
+    "name": "Qstyle"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "雾羽 · Codex 余额",
+    "shortDescription": "紫色看周额度，薄荷绿看五小时额度",
+    "longDescription": "跟随 Codex 主窗口或独立显示。云朵每隔约 10 秒在可用的订阅额度和小眼睛之间切换，百分比从中央缓缓上移，露出周期和重置倒计时。周期名停留 1.6 秒后渐变为 reset in。点击人物挥翅，快速点三下换装。右键打开带有双角和翼形星饰的菜单。配合 Codex 定时任务，另在雾羽头顶显示官方全局重置倒计时。",
+    "developerName": "Qstyle",
+    "category": "Productivity",
+    "brandColor": "#865DBA",
+    "composerIcon": "./assets/mist.png",
+    "logo": "./assets/mist.png",
+    "defaultPrompt": [
+      "用雾羽查一下我的 Codex 剩余额度",
+      "打开雾羽桌宠",
+      "退出雾羽桌宠"
+    ]
+  }
+}
