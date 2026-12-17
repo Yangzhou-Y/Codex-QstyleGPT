@@ -1,5 +1,12 @@
 # 雾羽 · Codex-QstyleGPT
 
+> [!IMPORTANT]
+> **我并非「雾羽」和「星羽」这两张 Q 版图片的原作者。**
+>
+> 这两张图片均来自哔哩哔哩（Bilibili），具体首发出处和原作者已不可考。我参考这两张图片制作了本插件的桌宠素材。
+>
+> 两张图共同的角色原型「GPT 白龙娘」由 **[ZipZipPipe](https://space.bilibili.com/4168597)** 创作。感谢作者分享[《龙娘三视图》](https://www.bilibili.com/opus/1238613841710940181)和 [Pixiv《AI娘化》](https://www.pixiv.net/artworks/148186519)。
+
 雾羽是一款 Windows 桌宠，能跟着 Codex 窗口移动，也可以独立待在桌面上。看一眼她身边的小云，就知道本周和五小时额度各剩多少、还有多久重置。
 
 **[下载 Windows x64 安装包](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/download/v1.18.1/MistQuota-1.18.1-win-x64.zip)** · [下载 30 秒宣传片](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/download/v1.18.1/Codex-QstyleGPT-Promo.mp4) · [查看 1.18.1 版本说明](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/tag/v1.18.1)
@@ -92,4 +99,6 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test
 .\plugins\mist-quota\MistQuota.exe --quit | Out-Null
 ```
 
-测试使用模拟数据和透明测试窗口，覆盖额度解析、单云轮播、断网处理、换装、全局倒计时和窗口跟随。交互参考 [Codex Whale](https://github.com/Yang-huai406/Codex-Whale-Public)。角色基于用户提供的参考图，对外分发前请确认素材授权。
+测试使用模拟数据和透明测试窗口，覆盖额度解析、单云轮播、断网处理、换装、全局倒计时和窗口跟随。交互参考 [Codex Whale](https://github.com/Yang-huai406/Codex-Whale-Public)。
+
+桌宠素材的制作过程见[美术说明](artwork.md)。如需使用或分发图片，请先确认相关授权。
