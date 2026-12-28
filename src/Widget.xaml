@@ -46,8 +46,8 @@
  <Grid x:Name="Root">
 
   <Grid x:Name="Layout" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12">
-   <Viewbox x:Name="ResetCloud" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Top"
-            IsHitTestVisible="False" UseLayoutRounding="False" AutomationProperties.Name="官方全局重置倒计时">
+   <Viewbox x:Name="NoticeCloud" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Top"
+            IsHitTestVisible="False" Cursor="Hand" UseLayoutRounding="False" AutomationProperties.Name="官方全局重置倒计时">
     <Grid Width="184" Height="86">
      <Path StrokeThickness="1.25" StrokeLineJoin="Round"
            Data="M24,74 C10,74 2,65 2,53 C2,41 10,32 22,31
@@ -76,14 +76,47 @@
            Data="M27,31 Q32,18 48,19 M75,15 Q85,4 102,8">
       <Path.Effect><BlurEffect Radius="2.5"/></Path.Effect>
      </Path>
-     <Path Fill="#AD91DA" Data="M51,22 Q52,28 57,29 Q52,30 51,36 Q50,30 45,29 Q50,28 51,22 Z
-                                M133,22 Q134,28 139,29 Q134,30 133,36 Q132,30 127,29 Q132,28 133,22 Z"/>
-     <TextBlock Text="全局重置" FontFamily="Microsoft YaHei UI" FontSize="13" FontWeight="DemiBold" Foreground="#71568F"
-                HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,20,0,0"/>
-     <Viewbox Margin="16,37,16,16" Stretch="Uniform" StretchDirection="DownOnly">
-      <TextBlock x:Name="ResetClock" Foreground="#3F2B63" FontFamily="Segoe UI, Microsoft YaHei UI" FontWeight="SemiBold"
-                 FontSize="25" Typography.NumeralAlignment="Tabular" TextOptions.TextFormattingMode="Ideal"/>
-     </Viewbox>
+     <Grid x:Name="ResetContent" Visibility="Collapsed">
+      <Path Fill="#AD91DA" Data="M51,22 Q52,28 57,29 Q52,30 51,36 Q50,30 45,29 Q50,28 51,22 Z
+                                 M133,22 Q134,28 139,29 Q134,30 133,36 Q132,30 127,29 Q132,28 133,22 Z"/>
+      <TextBlock Text="全局重置" FontFamily="Microsoft YaHei UI" FontSize="13" FontWeight="DemiBold" Foreground="#71568F"
+                 HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,20,0,0"/>
+      <Viewbox Margin="16,37,16,16" Stretch="Uniform" StretchDirection="DownOnly">
+       <TextBlock x:Name="ResetClock" Foreground="#3F2B63" FontFamily="Segoe UI, Microsoft YaHei UI" FontWeight="SemiBold"
+                  FontSize="25" Typography.NumeralAlignment="Tabular" TextOptions.TextFormattingMode="Ideal"/>
+      </Viewbox>
+     </Grid>
+     <Grid x:Name="UpdateContent" Visibility="Collapsed" ToolTip="在 GitHub 查看新版和下载说明">
+      <Canvas Width="33" Height="34" HorizontalAlignment="Left" Margin="14,12,0,0" IsHitTestVisible="False">
+       <Path Stroke="#795B92" StrokeThickness="1.6" StrokeLineJoin="Round" Fill="#B7F1D1"
+             Data="M14,2 Q16,14 27,16 Q16,18 14,30 Q12,18 1,16 Q12,14 14,2 Z"/>
+       <Path Fill="White" Data="M14,9 Q15,15 20,16 Q15,17 14,23 Q13,17 8,16 Q13,15 14,9"/>
+       <Path Fill="#AA87D9" Data="M27,0 Q28,5 33,6 Q28,7 27,12 Q26,7 21,6 Q26,5 27,0 Z
+                                 M25,24 Q26,27 29,28 Q26,29 25,33 Q24,29 21,28 Q24,27 25,24 Z"/>
+      </Canvas>
+      <Viewbox Margin="44,18,44,44" StretchDirection="DownOnly">
+       <TextBlock x:Name="UpdateVersion" FontSize="21" FontWeight="Bold" Foreground="#51366F"
+                  TextOptions.TextFormattingMode="Ideal"/>
+      </Viewbox>
+      <Border Width="94" Height="25" VerticalAlignment="Top" Margin="0,45,0,0" CornerRadius="13"
+              Background="#E6D9FA" BorderBrush="#C2A7E3" BorderThickness="1">
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <TextBlock x:Name="UpdateAction" FontSize="13.5" FontFamily="Microsoft YaHei UI" FontWeight="DemiBold"
+                   Foreground="#5C407F" Text="查看更新"/>
+        <Path Stroke="#694888" StrokeThickness="1.7" Margin="6,0,0,0" VerticalAlignment="Center"
+              StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+              Data="M1,10 L10,1 M3,1 H10 V8"/>
+       </StackPanel>
+      </Border>
+      <Grid x:Name="DismissUpdate" Width="34" Height="36" Background="Transparent"
+            Margin="0,14,9,0" HorizontalAlignment="Right" ToolTip="不再提醒此版本"
+            AutomationProperties.Name="不再提醒此版本">
+       <Ellipse Width="22" Height="22" Stroke="#C6B3E2" Fill="#FAF7FF"/>
+       <Path HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="#846599"
+             StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+             Data="M1,1 L9,9 M1,9 L9,1"/>
+      </Grid>
+     </Grid>
     </Grid>
    </Viewbox>
    <Grid x:Name="Pet" HorizontalAlignment="Right" VerticalAlignment="Center" Cursor="Hand" Margin="0,3,0,2">

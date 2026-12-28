@@ -14,7 +14,7 @@ using System.IO;
 using Forms=System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("雾羽 · Codex 额度")]
-[assembly: System.Reflection.AssemblyVersion("1.19.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.20.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace Mist {
@@ -141,6 +141,10 @@ namespace Mist {
         menu.Opened+=delegate { ResetClicks(); };
         ((MenuItem)menu.FindName("RefreshQuota")).Click+=delegate { Fetch(); };
         ((MenuItem)menu.FindName("ChangeLook")).Click+=delegate { SwitchLook(); };
+        ((MenuItem)menu.FindName("CheckUpdate")).Click+=delegate {
+            if(updates.Available!=null) OpenRelease();
+            else CheckUpdates(true);
+        };
         ((MenuItem)menu.FindName("HidePet")).Click+=delegate { paused=true;HideSurface(); };
         ((MenuItem)menu.FindName("ExitPet")).Click+=delegate { window.Close(); };
     }
@@ -151,6 +155,7 @@ namespace Mist {
             return;
         }
         ResetClicks();
+        if(HandleNoticeClick(pressed)) return;
         if(pressed!=null && (pressed==badge || badge.IsAncestorOf(pressed))) {
             RevealQuota();
             if(!UsableQuota || (sample.Week==null && sample.FiveHour==null)) Fetch();
@@ -161,6 +166,7 @@ namespace Mist {
         string status=warning==null?null:QuotaStatus();
         refresh.Tag=status;
         System.Windows.Automation.AutomationProperties.SetHelpText(refresh,status??"");
+        UpdateReleaseMenu();
     }
     void Resize(double size) {
         prefs.Size=Math.Max(90,Math.Min(230,size));prefs.Save();Render();Position();
@@ -238,6 +244,7 @@ namespace Mist {
         Watch(host);
         if(!ShowSurface(host)) return;
         if(DateTime.Now>=nextCheck || DateTime.Now<lastAttempt) Fetch();
+        CheckUpdates(false);
         Position();
     }
     public void Run() {
@@ -256,13 +263,23 @@ namespace Mist {
             timer.Stop();tray.Visible=false;tray.Icon.Dispose();tray.Dispose();
             restore.Dispose();stop.Dispose();Application.Current.Shutdown();
         };
-        timer.Start(); Tick();
+        timer.Start();
+        // The first asynchronous checks must resume on the WPF dispatcher.
+        window.Dispatcher.BeginInvoke(DispatcherPriority.Normal,new Action(Tick));
         Application.Current.Run();
     }
  }
  class Program {
     [STAThread]
     public static int Main(string[] args) {
+        if(args.Length==1 && args[0]=="--check-update") {
+            try {
+                var latest=Releases.Latest(Releases.Current);
+                Print("当前 v"+Releases.Current+"，最新正式版 v"+latest+
+                    (latest>Releases.Current?" "+Releases.Page(latest):""));
+                return 0;
+            } catch(Exception) {Print("无法确认雾羽最新版本，请稍后重试。");return 1;}
+        }
         if(args.Length==2 && args[0]=="--auto-wake") {
             try {Print(AutoWake.Configure(args[1])?"enabled":"disabled");return 0;}
             catch(Exception ex) {Print(ex.Message);return 1;}
@@ -276,7 +293,7 @@ namespace Mist {
             catch(Exception ex) {Print(Data.Message(ex));return 1;}
         }
         if(args.Length>0 && !(args.Length==1 && (args[0]=="--quit" || args[0]=="--query"))) {
-            Print("MistQuota.exe [--query | --quit | --reset-news | --auto-wake on|off|status]");
+            Print("MistQuota.exe [--query | --quit | --reset-news | --auto-wake on|off|status | --check-update]");
             return 2;
         }
         if (args.Length>0 && args[0]=="--query") {

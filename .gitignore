@@ -19,6 +19,7 @@ Desktop.ini
 /tests/*.png
 /tests/*.gif
 !/tests/menu.png
+!/tests/update.png
 !/tests/cloud.gif
 !/tests/cloud-preview.gif
 !/tests/switch.gif

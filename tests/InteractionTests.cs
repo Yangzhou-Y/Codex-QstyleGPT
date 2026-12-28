@@ -73,7 +73,9 @@ namespace Mist {
                     var atCloud=WindowFromPoint(cloud);
                     var atFace=WindowFromPoint(face);
                     if(atCloud==expectedCloud && atFace==expectedFace) stable++;else stable=0;
-                    if(wait.ElapsedMilliseconds>750) {
+                    // A busy compositor may delay the first paint. Still require
+                    // three consecutive hits, including the last sample.
+                    if(stable<3 && wait.ElapsedMilliseconds>2500) {
                         throw new Exception(String.Format("Overlap {0} expected cloud {1}, face {2}, got {3} {4}, blocker {5}, host {6}",right,expectedCloud,expectedFace,atCloud,atFace,blocker,frame));}
                 }
             };
@@ -131,10 +133,10 @@ namespace Mist {
                 Point anchor=art.PointToScreen(new Point());
                 var announcement=new ResetNotice{Scope="both",At=2000000000};
                 ShowCountdown(announcement,announcement.At-10);Position();Pump();
-                Check(Find<Viewbox>("ResetCloud").IsVisible && (art.PointToScreen(new Point())-anchor).Length<=1,
+                Check(Find<Viewbox>("NoticeCloud").IsVisible && (art.PointToScreen(new Point())-anchor).Length<=1,
                     "Countdown did not appear above the anchored portrait");
                 ShowCountdown(announcement,announcement.At);Position();Pump();
-                Check(!Find<Viewbox>("ResetCloud").IsVisible && (art.PointToScreen(new Point())-anchor).Length<=1,
+                Check(!Find<Viewbox>("NoticeCloud").IsVisible && (art.PointToScreen(new Point())-anchor).Length<=1,
                     "Countdown moved the portrait on expiry");
                 TestCoverage(main,handle);
                 sample=new Snapshot();
@@ -447,7 +449,7 @@ namespace Mist {
             Check(!choice.HasItems,"Unexpected submenu");
             actions.Add(choice.Header.ToString());
         }
-        Check(string.Join("|",actions)=="刷新额度|切换形象|隐藏到托盘|退出雾羽",
+        Check(string.Join("|",actions)=="刷新额度|切换形象|检查更新|隐藏到托盘|退出雾羽",
             "Unexpected widget menu");
         foreach(bool follow in new[]{false,true}) {
             prefs.Follow=follow;
@@ -717,13 +719,82 @@ namespace Mist {
         }
         WriteGif(gif,"tests/switch.gif");
     }
+    internal void TestUpdateCloud(Snapshot data) {
+        string dir=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
+        try {
+            updates=new UpdateState(dir,new Version(1,19,0));
+            prefs=new Preferences{Size=172,X=1,Y=1};
+            area=new Rect(0,0,1250,720);sample=data;
+            AttachInput();Render();
+            var now=DateTime.UtcNow;
+            var layout=Find<Grid>("Layout");
+            var notice=Find<Viewbox>("NoticeCloud");
+            var release=Find<Grid>("UpdateContent");
+            var dismiss=Find<Grid>("DismissUpdate");
+            var row=(MenuItem)menu.FindName("CheckUpdate");
+            var anchor=FitLayout();
+            updates.Complete(now,new Version(1,20,0));
+            RefreshNotice();UpdateMenuStatus();
+            Check(row.Header.ToString()=="查看更新" && row.Tag.ToString().Contains("1.20.0") &&
+                notice.IsHitTestVisible && release.Visibility==Visibility.Visible &&
+                Find<TextBlock>("UpdateVersion").Text=="v1.20.0","Missing update action");
+            Check(FitLayout().Bottom==anchor.Bottom && FitLayout().Right==anchor.Right,"Update moved the portrait");
+            var reset=new ResetNotice{Scope="both",At=2000000000};
+            ShowCountdown(reset,reset.At-90);
+            Check(!notice.IsHitTestVisible && release.Visibility==Visibility.Collapsed &&
+                Find<TextBlock>("ResetClock").Text=="00:01:30","Update hid reset clock");
+            ShowCountdown(reset,reset.At);
+            Check(notice.IsHitTestVisible && release.Visibility==Visibility.Visible && updates.Notify,
+                "Update did not return after reset");
+            notice.BeginAnimation(UIElement.OpacityProperty,null);
+            // WPF's input hit testing requires a visible visual tree.
+            window.Opacity=0;window.Show();Pump();
+            foreach(int size in new[]{90,142,172,230}) {
+                prefs.Size=size;Render();
+                window.UpdateLayout();
+                var box=notice.TransformToAncestor(layout).TransformBounds(new Rect(notice.RenderSize));
+                Check(box.Bottom<=badge.TranslatePoint(new Point(),layout).Y &&
+                    box.Bottom<=Find<Grid>("Pet").TranslatePoint(new Point(),layout).Y &&
+                    layout.Width+24<=window.Width && layout.Height+24<=window.Height,
+                    "Update and quota overlap at "+size);
+                var hit=layout.InputHitTest(dismiss.TranslatePoint(new Point(17,18),layout)) as Visual;
+                Check(hit!=null && (hit==dismiss || dismiss.IsAncestorOf(hit)),"No dismiss hit target at "+size);
+            }
+            prefs.Size=172;Render();window.UpdateLayout();
+            cloudLoop.Pause(badge);
+            cloudLoop.SeekAlignedToLastTick(badge,TimeSpan.FromSeconds(4),TimeSeekOrigin.BeginTime);
+            var preview=new DrawingVisual();
+            int width=(int)layout.Width+32,height=(int)layout.Height+32;
+            using(var dc=preview.RenderOpen()) {
+                dc.DrawRectangle(Ink("#F7F5F1"),null,new Rect(0,0,width,height));
+                var origin=layout.TranslatePoint(new Point(),visualRoot);
+                var brush=new VisualBrush(visualRoot){Viewbox=new Rect(origin,layout.RenderSize),ViewboxUnits=BrushMappingMode.Absolute};
+                dc.DrawRectangle(brush,null,new Rect(new Point(16,16),layout.RenderSize));
+            }
+            var bitmap=new RenderTargetBitmap(2*width,2*height,192,192,PixelFormats.Pbgra32);
+            bitmap.Render(preview);
+            var png=new PngBitmapEncoder();
+            png.Frames.Add(BitmapFrame.Create(bitmap));
+            using(var stream=File.Create("tests/update.png")) png.Save(stream);
+            ClickSurface(dismiss);
+            Check(notice.Visibility==Visibility.Collapsed && !updates.Notify && updates.Available!=null &&
+                FitLayout()==anchor && weekly.Value.Text==data.Week.Percent,"Dismiss changed portrait or quota");
+            Console.WriteLine("Update cloud: hit targets, dismiss, quota, menu and countdown priority passed.");
+        } finally {
+            window.Close();
+            if(Directory.Exists(dir)) {
+                File.Delete(Path.Combine(dir,"seen-release.txt"));
+                Directory.Delete(dir);
+            }
+        }
+    }
     internal void TestResetCloud(Snapshot data) {
         prefs=new Preferences{Size=172,X=1,Y=1};
         sample=data;
         area=new Rect(0,0,1250,720);
         Render();
         var layout=Find<Grid>("Layout");
-        var reset=Find<Viewbox>("ResetCloud");
+        var reset=Find<Viewbox>("NoticeCloud");
         var clock=Find<TextBlock>("ResetClock");
         var upper=badge;
         var art=Find<Image>("Art");

@@ -139,6 +139,17 @@
    </Canvas>
   </MenuItem.Icon>
  </MenuItem>
+ <MenuItem x:Name="CheckUpdate" Header="检查更新" Style="{StaticResource ActionRow}" StaysOpenOnClick="True">
+  <MenuItem.Icon>
+   <Canvas Width="24" Height="24">
+    <Path Style="{StaticResource Ink}" Fill="#DCCBF8"
+          Data="M3,14 L3,18 Q3,21 6,21 H18 Q21,21 21,18 V14 L17,14 V17 H7 V14 Z"/>
+    <Path Style="{StaticResource Ink}" Fill="#B6EFCF"
+          Data="M12,2 L19,9 H14.5 V14 H9.5 V9 H5 Z"/>
+    <Path Fill="#FCFFFF" Data="M12,5 L15,8 H9 Z"/>
+   </Canvas>
+  </MenuItem.Icon>
+ </MenuItem>
  <Separator>
   <Separator.Template>
    <ControlTemplate TargetType="Separator">

@@ -9,7 +9,7 @@
 
 雾羽是一款 Windows 桌宠，能跟着 Codex 窗口移动，也可以独立待在桌面上。看一眼她身边的小云，就知道本周和五小时额度各剩多少、还有多久重置。
 
-**[下载 Windows x64 安装包](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/download/v1.18.1/MistQuota-1.18.1-win-x64.zip)** · [下载 30 秒宣传片](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/download/v1.18.1/Codex-QstyleGPT-Promo.mp4) · [查看 1.18.1 版本说明](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/tag/v1.18.1)
+**[下载雾羽 1.20.0 · Windows x64](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/download/v1.20.0/MistQuota-1.20.0-win-x64.zip)** · [下载 30 秒宣传片](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/download/v1.18.1/Codex-QstyleGPT-Promo.mp4) · [查看最新版本说明](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/latest)
 
 [![雾羽与额度小云，点击下载 30 秒宣传片](docs/cover.png)](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/download/v1.18.1/Codex-QstyleGPT-Promo.mp4)
 
@@ -18,6 +18,18 @@
 ## 快速开始
 
 将 Windows x64 安装包完整解压到固定文件夹，双击 `启动雾羽.cmd`。要在 Codex 对话中使用「用雾羽查余额」，请双击 `安装插件.cmd`。从 Git 克隆仓库或下载源码的用户需先按[构建说明](#命令与构建)生成可执行文件。
+
+**从旧版升级**　1.19.0 及更早版本需要手动升级一次。右键退出雾羽，下载上方的 Windows 安装包，解压到原安装目录并替换旧文件。安装过 Codex 插件的用户请再次双击 `安装插件.cmd`，仅使用桌宠的用户双击 `启动雾羽.cmd` 即可。原有的位置、大小和自动唤醒设置会保留。
+
+## 新版本提示
+
+雾羽从 1.20.0 起会在挂件首次显示时检查 [GitHub 最新正式版](https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/latest)，此后每 12 小时检查一次。隐藏期间暂停检查，连接失败时一小时后重试。只有正式版的版本号更高，且对应的 Windows x64 安装包可用时，头顶才会出现更新云朵。
+
+<img src="tests/update.png" width="243" alt="用模拟版本和额度展示更新云朵、查看更新按钮和关闭按钮">
+
+点击 **查看更新** 进入该版本的 GitHub 发布页。点击 **×** 可忽略这一版，重启后也不会重复提醒。想再查看时，右键单击雾羽或额度小云，选择 **查看更新**。没有待更新版本时，这一项显示为 **检查更新**，可手动查询。全局重置倒计时会优先使用头顶云朵，倒计时结束后再显示未读的更新提示。
+
+也可以在仓库右上角选择 **Watch → Custom → Releases**，通过 GitHub 订阅发布通知。
 
 ## 一朵云看两个周期
 
@@ -65,6 +77,7 @@
 | 0.8 秒内连续点击人物 3 次 | 切换造型。也可右键选择「切换形象」 |
 | 单击左侧云朵 | 小眼睛渐变为居中的百分比。点击已展开的额度会延长显示时间，保留当前详情 |
 | 右键 → 刷新额度 | 立即刷新 Codex 额度，连续查询间隔至少 3 秒 |
+| 右键 → 检查更新 | 查询雾羽最新正式版，有新版时可点击「查看更新」 |
 | 右键 → 退出雾羽 | 关闭挂件并清空内存中的额度，不会退出 Codex |
 | 拖动、滚轮 | 调整位置和大小，自动保存 |
 | 右键 → 隐藏到托盘 | 双击托盘图标或选择「显示雾羽」可恢复显示 |
@@ -94,6 +107,8 @@
 
 偏好保存在 `%LOCALAPPDATA%\MistQuota\settings.json`。雾羽通过 Codex 提供的在线接口查询订阅额度，不扫描或读取 Codex 会话文件，不直接读取登录令牌。查询结果只保存在内存中，退出雾羽后清空。
 
+更新检查仅读取本仓库 GitHub 发布页和安装包的 HTTP 响应头。请求不包含 Codex 账号、对话或额度信息。雾羽不会自动下载、运行安装包或发送 Windows 桌面通知。已查看或忽略的版本号保存在 `%LOCALAPPDATA%\MistQuota\seen-release.txt`。
+
 ## 命令与构建
 
 在 Windows x64 上打开项目根目录，运行以下 PowerShell 命令。首次从源码构建只需运行第一行，生成的程序位于 `plugins\mist-quota\MistQuota.exe`。重新构建前请先从托盘退出雾羽。
@@ -101,6 +116,7 @@
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test
 .\plugins\mist-quota\MistQuota.exe --query | Out-String
+.\plugins\mist-quota\MistQuota.exe --check-update | Out-String
 .\plugins\mist-quota\MistQuota.exe --auto-wake status | Out-String
 .\plugins\mist-quota\MistQuota.exe --reset-news | Out-String
 .\plugins\mist-quota\MistQuota.exe --quit | Out-Null
@@ -108,6 +124,6 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test
 
 将 `--auto-wake status` 中的 `status` 换成 `on` 或 `off` 可开启或关闭自动唤醒。
 
-测试使用模拟数据和透明测试窗口，覆盖自动唤醒判断、额度解析、单云轮播、断网处理、换装、全局倒计时和窗口跟随。交互参考 [Codex Whale](https://github.com/Yang-huai406/Codex-Whale-Public)。
+测试使用模拟数据和透明测试窗口，覆盖更新检测、自动唤醒判断、额度解析、单云轮播、断网处理、换装、全局倒计时和窗口跟随。交互参考 [Codex Whale](https://github.com/Yang-huai406/Codex-Whale-Public)。
 
 桌宠素材的制作过程见[美术说明](artwork.md)。如需使用或分发图片，请先确认相关授权。

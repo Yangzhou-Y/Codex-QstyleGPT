@@ -46,7 +46,7 @@ namespace Mist {
     void Render() {
         var layout=Find<Grid>("Layout");
         var pet=Find<Grid>("Pet");
-        var reset=Find<Viewbox>("ResetCloud");
+        var notice=Find<Viewbox>("NoticeCloud");
         double size=prefs.Size;
         pet.Width=pet.Height=size;
         badge.Width=badge.Height=Math.Max(43,Math.Min(64,Math.Round(size*.37)));
@@ -55,13 +55,13 @@ namespace Mist {
         double baseHeight=Math.Max(size+5,2*Math.Ceiling(above));
         layout.Width=Math.Max(size,right+badge.Width);
         topInset=0;
-        if(reset.Visibility==Visibility.Visible) {
-            reset.Width=Math.Max(126,Math.Min(184,Math.Round(size*.98)));
-            reset.Height=Math.Ceiling(reset.Width*86/184);
-            double inset=Math.Max(0,Math.Round((size-reset.Width)/2));
-            reset.Margin=new Thickness(0,0,inset,0);
-            layout.Width=Math.Max(layout.Width,reset.Width+inset);
-            topInset=reset.Height+4;
+        if(notice.Visibility==Visibility.Visible) {
+            notice.Width=Math.Max(resetActive?126:152,Math.Min(184,Math.Round(size*.98)));
+            notice.Height=Math.Ceiling(notice.Width*86/184);
+            double inset=Math.Max(0,Math.Round((size-notice.Width)/2));
+            notice.Margin=new Thickness(0,0,inset,0);
+            layout.Width=Math.Max(layout.Width,notice.Width+inset);
+            topInset=notice.Height+4;
         }
         layout.Height=baseHeight+topInset;
         pet.Margin=new Thickness(0,topInset+3,0,2);

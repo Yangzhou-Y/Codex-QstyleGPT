@@ -133,18 +133,16 @@ namespace Mist {
             ShowCountdown(upcomingReset,now);
         }
         void ShowCountdown(ResetNotice notice,long now) {
-            var cloud=Find<Viewbox>("ResetCloud");
             long remaining=notice==null || notice.Scope=="cancel"?0:notice.At-now;
             if(remaining>0) {
                 var span=TimeSpan.FromSeconds(remaining);
                 Find<TextBlock>("ResetClock").Text=(span.Days>0?span.Days+"天 ":"")+
                     span.ToString(@"hh\:mm\:ss",CultureInfo.InvariantCulture);
             }
-            var state=remaining>0?Visibility.Visible:Visibility.Collapsed;
-            if(cloud.Visibility==state) return;
-            cloud.Visibility=state;
+            if(resetActive==(remaining>0)) return;
+            resetActive=remaining>0;
             if(remaining<=0) Find<TextBlock>("ResetClock").Text="";
-            Render();
+            RefreshNotice();
         }
     }
 }

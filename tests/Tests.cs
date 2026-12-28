@@ -24,6 +24,60 @@ namespace Mist {
         catch(ArgumentException) {Assert(true); return;}
         Assert(false);
     }
+    static void TestUpdates() {
+        var old=new Version(1,9,9);
+        var next=new Version(1,10,0);
+        string page="https://github.com/Yangzhou-Y/Codex-QstyleGPT/releases/tag/v";
+        Assert(Releases.ReadTag(page+"1.10.0")==next && next>old && Releases.Page(next)==page+"1.10.0");
+        foreach(var bad in new[]{null,"",page+"1.10",page+"2.0.0-beta.1",page+"2.0.0.1",page+"02.0.0",
+            page+"3.0.0?source=test",page+"3.0.0/../../other",page.Replace("github.com","github.com.other.org")+"2.0.0",
+            page.Replace("Yangzhou-Y","other")+"2.0.0",page.Replace("https:","http:")+"2.0.0"}) {
+            try {Releases.ReadTag(bad);Assert(false);}
+            catch(System.IO.InvalidDataException) {Assert(true);}
+        }
+        Assert(Releases.HasPackage(302,"https://release-assets.githubusercontent.com/asset",null));
+        Assert(Releases.HasPackage(200,null,"application/zip"));
+        Assert(!Releases.HasPackage(200,null,"text/html"));
+        Assert(!Releases.HasPackage(302,"https://release-assets.githubusercontent.com.other.org/asset",null));
+        Assert(!Releases.HasPackage(404,null,"application/octet-stream"));
+        Assert(Releases.GitHubProxy("http://localhost:8888","localhost, .github.com:443")==null);
+        Assert(Releases.GitHubProxy("http://localhost:8888","example.org") is System.Net.WebProxy);
+        var now=DateTime.UtcNow;
+        string dir=System.IO.Path.Combine(System.IO.Path.GetTempPath(),Guid.NewGuid().ToString("N"));
+        try {
+            var state=new UpdateState(dir,old);
+            Assert(state.Begin(now,false) && !state.Begin(now,true) && state.Checking);
+            state.Complete(now,null);
+            Assert(!state.Checking && !state.Notify && state.Status.Contains("失败") && !state.Begin(now.AddMinutes(59),false));
+            Assert(state.Begin(now.AddHours(1),false));
+            state.Complete(now.AddHours(1),old);
+            Assert(!state.Notify && !state.Begin(now.AddHours(12),false));
+            Assert(state.Begin(now.AddHours(13),false));
+            state.Complete(now.AddHours(13),new Version(1,8,1));
+            Assert(!state.Notify && state.Available==null && state.Begin(now.AddHours(13),true));
+            state.Complete(now.AddHours(13),old);
+            Assert(state.Status.Contains("已是最新") && !state.Notify);
+            state.Complete(now,next);
+            Assert(state.Notify);
+            state.Complete(now,null);
+            Assert(state.Notify && state.Available==next);
+            state.Acknowledge();
+            Assert(!state.Notify && state.Available==next);
+            var restart=new UpdateState(dir,old);
+            restart.Complete(now,next);
+            Assert(!restart.Notify && restart.Available==next);
+            restart.Complete(now,new Version(1,10,1));
+            Assert(restart.Notify);
+            restart.Complete(now,old);
+            Assert(!restart.Notify && restart.Available==null);
+        } finally {
+            if(System.IO.Directory.Exists(dir)) {
+                System.IO.File.Delete(System.IO.Path.Combine(dir,"seen-release.txt"));
+                System.IO.Directory.Delete(dir);
+            }
+        }
+        Console.WriteLine("Release checks: trusted version, asset, timeouts, retries, acknowledgement and restart passed.");
+    }
     static void TestNews() {
         string link="https://learn.chatgpt.com/docs/changelog";
         var now=DateTimeOffset.UtcNow;
@@ -71,7 +125,11 @@ namespace Mist {
     [STAThread]
     public static int Main(string[] args) {
         try {
-            if(args.Length==0) {TestNews();TestWake();}
+            if(args.Length==0) {TestNews();TestWake();TestUpdates();}
+            if(args.Length>0 && args[0]=="--live-release") {
+                Console.WriteLine(Releases.Page(Releases.Latest(new Version(0,0,0))));
+                return 0;
+            }
             var one=Data.ParseLimits(Json(@"{'rateLimits':{'primary':{'windowDurationMins':10080,'usedPercent':1}}}"));
             Assert(one.Week.Percent=="99%" && one.Windows.Count==1);
             var fractional=Data.ParseLimits(Json(@"{'rateLimits':{
@@ -129,6 +187,8 @@ namespace Mist {
             one.Windows[0].Reset=DateTime.Today.AddDays(6).AddHours(13).AddMinutes(24);
             two.Windows[0].Reset=DateTime.Now.AddHours(2);
             two.Windows[1].Reset=DateTime.Today.AddDays(4).AddHours(15);
+            new Companion().TestUpdateCloud(two);
+            if(args.Length>0 && args[0]=="--updates") {TestUpdates();return 0;}
             new Companion().TestPetMenu(two);
             if(args.Length>0 && args[0]=="--menu") return 0;
             new Companion().TestLookClicks(two);

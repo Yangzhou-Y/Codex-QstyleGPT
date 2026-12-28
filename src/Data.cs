@@ -118,28 +118,31 @@ namespace Mist {
         public static async Task<Snapshot> Quota() {
             using(var client=new QuotaReader()) return await client.Read();
         }
+        // Desktop launchers can omit proxy variables. Respect process overrides.
+        internal static Dictionary<string,string> ProxySettings() {
+            var result=new Dictionary<string,string>();
+            var names=new[]{"HTTPS_PROXY","ALL_PROXY","NO_PROXY"};
+            foreach(string name in names)
+                result[name]=Environment.GetEnvironmentVariable(name);
+            if(string.IsNullOrWhiteSpace(result["HTTPS_PROXY"]) && string.IsNullOrWhiteSpace(result["ALL_PROXY"])) {
+                foreach(string name in names)
+                    if(string.IsNullOrWhiteSpace(result[name]))
+                        result[name]=Environment.GetEnvironmentVariable(name,EnvironmentVariableTarget.User);
+            }
+            return result;
+        }
         // One request at a time. Reuse the initialized stdio channel while the pet is visible.
         public sealed class QuotaReader : IDisposable {
             Process server;
             int sequence;
-            // A desktop launcher can omit the user's proxy environment. Restore it only
-            // for this CLI child, retaining explicit overrides and proxy exclusions.
-            internal static void ConfigureProxy(ProcessStartInfo info) {
-                var env=info.EnvironmentVariables;
-                if(!string.IsNullOrWhiteSpace(env["HTTPS_PROXY"]) || !string.IsNullOrWhiteSpace(env["ALL_PROXY"])) return;
-                foreach(string key in new[]{"HTTPS_PROXY","ALL_PROXY","NO_PROXY"}) {
-                    if(!string.IsNullOrWhiteSpace(env[key])) continue;
-                    string value=Environment.GetEnvironmentVariable(key,EnvironmentVariableTarget.User);
-                    if(!string.IsNullOrWhiteSpace(value)) env[key]=value;
-                }
-            }
             static Process Start() {
                 var info=new ProcessStartInfo(Cli(),"app-server --stdio") {
                     UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,
                     RedirectStandardOutput=true,RedirectStandardError=true,StandardOutputEncoding=Encoding.UTF8,
                     WorkingDirectory=Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
                 };
-                ConfigureProxy(info);
+                foreach(var pair in ProxySettings())
+                    if(!string.IsNullOrWhiteSpace(pair.Value)) info.EnvironmentVariables[pair.Key]=pair.Value;
                 return Process.Start(info);
             }
             public async Task<Snapshot> Read() {
@@ -195,7 +198,7 @@ namespace Mist {
             }
             async Task<Snapshot> Exchange(Process p) {
                 if(sequence==0) {
-                    p.StandardInput.WriteLine(@"{""id"":1,""method"":""initialize"",""params"":{""clientInfo"":{""name"":""mist_quota"",""title"":""Mist Quota"",""version"":""1.18.1""}}}");
+                    p.StandardInput.WriteLine(@"{""id"":1,""method"":""initialize"",""params"":{""clientInfo"":{""name"":""mist_quota"",""title"":""Mist Quota"",""version"":"""+Releases.Current+@"""}}}");
                     await Response(p,++sequence);
                     p.StandardInput.WriteLine(@"{""method"":""initialized""}");
                 }
