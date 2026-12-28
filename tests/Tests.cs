@@ -11,6 +11,19 @@ namespace Mist {
         try {action();} catch(QueryError) {Assert(true); return;}
         Assert(false);
     }
+    static void TestWake() {
+        using(var current=System.Diagnostics.Process.GetCurrentProcess())
+            Assert(AutoWake.ShouldWake(current.Id.ToString(),()=>false));
+        foreach(string invalid in new[]{null,"","0","-2","$(CodexPid)","--query"})
+            Assert(!AutoWake.ShouldWake(invalid,()=>true));
+        Assert(!AutoWake.ShouldWake("2147483647",()=>false));
+        Assert(AutoWake.ShouldWake("2147483647",()=>true));
+        Assert(AutoWake.Subscription.Contains("OpenAI.Codex_2p2nqsd0c76g0!App") &&
+            AutoWake.Subscription.Contains("EventID=201") && AutoWake.Subscription.Contains("[LaunchProcess]"));
+        try {AutoWake.Configure("unknown");}
+        catch(ArgumentException) {Assert(true); return;}
+        Assert(false);
+    }
     static void TestNews() {
         string link="https://learn.chatgpt.com/docs/changelog";
         var now=DateTimeOffset.UtcNow;
@@ -58,7 +71,7 @@ namespace Mist {
     [STAThread]
     public static int Main(string[] args) {
         try {
-            if(args.Length==0) TestNews();
+            if(args.Length==0) {TestNews();TestWake();}
             var one=Data.ParseLimits(Json(@"{'rateLimits':{'primary':{'windowDurationMins':10080,'usedPercent':1}}}"));
             Assert(one.Week.Percent=="99%" && one.Windows.Count==1);
             var fractional=Data.ParseLimits(Json(@"{'rateLimits':{

@@ -453,9 +453,9 @@ namespace Mist {
             prefs.Follow=follow;
             using(var list=TrayMenu()) {
                 var standalone=(System.Windows.Forms.ToolStripMenuItem)list.Items[1];
-                Check(list.Items.Count==3 && list.Items[0].Text=="显示雾羽" &&
+                Check(list.Items.Count==4 && list.Items[0].Text=="显示雾羽" &&
                     standalone.Text=="独立显示在桌面" && standalone.CheckOnClick && standalone.Checked==!follow &&
-                    list.Items[2].Text=="退出雾羽","Unexpected tray menu or mode");
+                    list.Items[2].Text=="随 Codex 自动唤醒" && list.Items[3].Text=="退出雾羽","Unexpected tray menu or mode");
             }
         }
         var layer=Find<Grid>("Layout");

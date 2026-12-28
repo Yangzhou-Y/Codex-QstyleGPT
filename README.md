@@ -17,7 +17,7 @@
 
 ## 快速开始
 
-下载发行版中的 `MistQuota-1.18.1-win-x64.zip`，完整解压后双击 `启动雾羽.cmd`。要在 Codex 对话中使用「用雾羽查余额」，请双击 `安装插件.cmd`。从 Git 克隆仓库或下载源码的用户需先按[构建说明](#命令与构建)生成可执行文件。
+将 Windows x64 安装包完整解压到固定文件夹，双击 `启动雾羽.cmd`。要在 Codex 对话中使用「用雾羽查余额」，请双击 `安装插件.cmd`。从 Git 克隆仓库或下载源码的用户需先按[构建说明](#命令与构建)生成可执行文件。
 
 ## 一朵云看两个周期
 
@@ -43,9 +43,15 @@
 
 - **启动雾羽.cmd** 直接启动挂件，默认跟随 Codex 主窗口。也可以在系统托盘右键选择「独立显示在桌面」。
 - **安装插件.cmd** 通过 Codex CLI 注册本地插件市场 `qstyle-local`，启用 `mist-quota` 并启动挂件。在新对话中可说「用雾羽查余额」。
-- **卸载插件.cmd** 退出雾羽并移除插件和本地市场，保留本机偏好。安装不会创建开机启动项。
+- **卸载插件.cmd** 关闭自动唤醒，退出雾羽并移除插件和本地市场，保留位置和大小等偏好。
 
 跟随模式下，雾羽由本地插件进程绘制在归属 Codex 主窗口的透明浮层上。切换到其他应用时，雾羽只会被重叠的部分遮住。最小化或关闭所有 Codex 窗口后，雾羽会隐藏。只有手动选择「独立显示在桌面」后，雾羽才会作为独立的置顶挂件显示。
+
+### 随 Codex 自动唤醒（1.19.0 起）
+
+右键单击 Windows 系统托盘中的雾羽图标，勾选 **随 Codex 自动唤醒**。下次从开始菜单、任务栏或桌面快捷方式启动 Codex 桌面应用时，雾羽会自动出现。已隐藏到托盘的雾羽会恢复显示，重复启动只保留一个挂件。手动隐藏或退出后，可以一直保持该状态到下次启动 Codex。切换窗口、打开对话、使用命令行都不会触发唤醒。
+
+首次安装时默认关闭。开启后，雾羽为当前登录用户创建一条 Windows 计划任务，监听打包版 Codex 桌面应用的启动事件。此功能无需额外的常驻程序，也不会在登录 Windows 时单独启动雾羽。取消勾选即可移除任务，当前挂件会继续运行。请保留安装目录，升级时在原目录重新运行 `安装插件.cmd` 可更新已开启的任务路径。
 
 ## 使用
 
@@ -95,10 +101,13 @@
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test
 .\plugins\mist-quota\MistQuota.exe --query | Out-String
+.\plugins\mist-quota\MistQuota.exe --auto-wake status | Out-String
 .\plugins\mist-quota\MistQuota.exe --reset-news | Out-String
 .\plugins\mist-quota\MistQuota.exe --quit | Out-Null
 ```
 
-测试使用模拟数据和透明测试窗口，覆盖额度解析、单云轮播、断网处理、换装、全局倒计时和窗口跟随。交互参考 [Codex Whale](https://github.com/Yang-huai406/Codex-Whale-Public)。
+将 `--auto-wake status` 中的 `status` 换成 `on` 或 `off` 可开启或关闭自动唤醒。
+
+测试使用模拟数据和透明测试窗口，覆盖自动唤醒判断、额度解析、单云轮播、断网处理、换装、全局倒计时和窗口跟随。交互参考 [Codex Whale](https://github.com/Yang-huai406/Codex-Whale-Public)。
 
 桌宠素材的制作过程见[美术说明](artwork.md)。如需使用或分发图片，请先确认相关授权。

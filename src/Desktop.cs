@@ -14,7 +14,7 @@ using System.IO;
 using Forms=System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("雾羽 · Codex 额度")]
-[assembly: System.Reflection.AssemblyVersion("1.18.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.19.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace Mist {
@@ -181,6 +181,24 @@ namespace Mist {
             ShowPet();
         };
         list.Items.Add(standalone);
+        var wake=new Forms.ToolStripMenuItem("随 Codex 自动唤醒");
+        list.Opening+=delegate {
+            try {
+                wake.Checked=AutoWake.Configure("status");
+                wake.ToolTipText="";
+            } catch(Exception ex) {
+                wake.Checked=false;
+                wake.ToolTipText=ex.Message;
+            }
+        };
+        wake.Click+=delegate {
+            try { wake.Checked=AutoWake.Configure(wake.Checked?"off":"on"); }
+            catch(Exception ex) {
+                Forms.MessageBox.Show("无法更改自动唤醒设置。\n"+ex.Message,"雾羽",
+                    Forms.MessageBoxButtons.OK,Forms.MessageBoxIcon.Warning);
+            }
+        };
+        list.Items.Add(wake);
         list.Items.Add("退出雾羽",null,delegate{window.Close();});
         return list;
     }
@@ -245,12 +263,20 @@ namespace Mist {
  class Program {
     [STAThread]
     public static int Main(string[] args) {
+        if(args.Length==2 && args[0]=="--auto-wake") {
+            try {Print(AutoWake.Configure(args[1])?"enabled":"disabled");return 0;}
+            catch(Exception ex) {Print(ex.Message);return 1;}
+        }
+        if(args.Length==2 && args[0]=="--codex-start") {
+            if(!AutoWake.ShouldWake(args[1],AutoWake.HasLocalWindow)) return 0;
+            args=new string[0];
+        }
         if(args.Length>0 && args[0]=="--reset-news") {
             try {Print(ResetNews.Local.Command(args));return 0;}
             catch(Exception ex) {Print(Data.Message(ex));return 1;}
         }
         if(args.Length>0 && !(args.Length==1 && (args[0]=="--quit" || args[0]=="--query"))) {
-            Print("MistQuota.exe [--query | --quit | --reset-news]");
+            Print("MistQuota.exe [--query | --quit | --reset-news | --auto-wake on|off|status]");
             return 2;
         }
         if (args.Length>0 && args[0]=="--query") {

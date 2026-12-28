@@ -8,13 +8,18 @@ function Invoke-MistPluginCli {
     if ($LASTEXITCODE) {throw 'Codex plugin command failed.'}
     ($lines -join [Environment]::NewLine) | ConvertFrom-Json
 }
+function Update-MistAutoWake([string]$Mode) {
+    $result=& $exe --auto-wake $Mode | Out-String
+    if ($LASTEXITCODE) { Write-Warning "Could not update Mist Quota auto-wake ($Mode): $result" }
+}
 $market=(Invoke-MistPluginCli marketplace list).marketplaces | Where-Object { $_.name -eq 'qstyle-local' }
 if ($market -and [IO.Path]::GetFullPath($market.root).TrimEnd('\') -ne $PSScriptRoot.TrimEnd('\')) {
     throw 'qstyle-local already points to another folder. Use the original installation folder.'
 }
 if ($Uninstall) {
-    if (!$market) {Write-Host 'Plugin marketplace is not registered.'; return}
+    Update-MistAutoWake 'off'
     & $exe --quit | Out-Null
+    if (!$market) {Write-Host 'Plugin marketplace is not registered.'; return}
     Start-Sleep -Milliseconds 700
     $current=Invoke-MistPluginCli list --marketplace qstyle-local
     if ($current.installed.pluginId -contains 'mist-quota@qstyle-local') {
@@ -32,4 +37,6 @@ if (!($status.installed | Where-Object { $_.pluginId -eq 'mist-quota@qstyle-loca
     throw 'Plugin is not enabled.'
 }
 Write-Host "Enabled mist-quota@qstyle-local $($installed.version)"
+# Rebind a previously enabled task to the stable local copy, outside the versioned cache.
+Update-MistAutoWake 'refresh'
 if (!$NoLaunch) { Start-Process -FilePath $exe }

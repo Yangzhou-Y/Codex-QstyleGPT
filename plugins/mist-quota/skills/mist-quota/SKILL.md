@@ -1,6 +1,6 @@
 ---
 name: mist-quota
-description: 用户要求用雾羽、Mist Quota 或余额桌宠查询 Codex 订阅剩余额度、重置时间，或打开和退出雾羽时使用。仅支持 Windows。
+description: 用户要求用雾羽、Mist Quota 或余额桌宠查询 Codex 订阅剩余额度、重置时间，打开或退出雾羽，或设置随 Codex 自动唤醒时使用。仅支持 Windows。
 ---
 
 以本文件所在目录为基准解析 `../../MistQuota.exe` 的绝对路径，作为 PowerShell 的 `$exe`。不要从用户项目中搜索同名程序。
@@ -9,6 +9,7 @@ description: 用户要求用雾羽、Mist Quota 或余额桌宠查询 Codex 订�
 - 左侧只有一朵常驻云。紫色液面标注 `weekly` 表示周额度，薄荷绿色液面标注 `5hours` 表示五小时额度。百分比先居中，随后上移并缩小，露出周期和重置倒计时。两行完全出现 1.6 秒后，周期名渐变为 `reset in`，倒计时保持居中。还剩一天及以上按天和小时显示，不足一天按小时和分钟显示，最后不足一分钟显示 `<1m`，缺少重置时间时保留周期名并显示「—」。只有一个周期时跳过缺失的周期。点击人物只挥翅或换装。点击小眼睛会渐变回额度。右键单击人物或云朵可刷新额度、切换形象、隐藏到托盘或退出雾羽。
 - 打开或唤回挂件时运行 `Start-Process -FilePath $exe`。跟随模式中，雾羽显示在归属 Codex 主窗口的透明浮层上，随主窗口一起被其他窗口遮挡。所有 Codex 窗口都最小化或关闭时隐藏。可在托盘右键菜单中勾选「独立显示在桌面」，取消勾选后恢复跟随。
 - 退出挂件时运行 `& $exe --quit | Out-Null`。这不会退出 Codex。
+- 查询自动唤醒状态时运行 `& $exe --auto-wake status | Out-String`。用户明确要求开启或关闭时，将 `status` 换成 `on` 或 `off`，检查退出码和返回的 `enabled` 或 `disabled`。也可在系统托盘右键切换「随 Codex 自动唤醒」。此选项使用当前用户的 Windows 计划任务，在 Codex 桌面应用启动时触发。手动退出或隐藏不会关闭此选项。
 - 用 `& $exe --reset-news | Out-String` 查看本机已记录且尚未到期的官方预告。此命令只读本机记录，返回 none 时不能推断官方从未发布预告。
 - 若终端使用旧版 Windows PowerShell，执行查询前在该进程内设置 `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)`。
 
